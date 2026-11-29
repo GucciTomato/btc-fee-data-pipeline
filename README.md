@@ -55,7 +55,7 @@ terraform init -backend-config="bucket=$(terraform -chdir=../bootstrap output -r
 terraform apply
 ```
 
-AWS sends a confirmation mail for the budget alerts, which has to be accepted.
+Budget alerts are sent directly to `alert_email` once a threshold is crossed, no confirmation is needed.
 
 ### 3. Archive data of crypto_cost_monitor
 
