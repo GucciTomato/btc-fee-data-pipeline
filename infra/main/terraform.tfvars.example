@@ -1,2 +1,5 @@
 alert_email        = "you@example.com"
 monthly_budget_usd = 40
+
+# "unlimited" during the initial sync of the node, "standard" afterwards
+cpu_credits = "unlimited"

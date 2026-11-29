@@ -2,7 +2,25 @@
 
 This project records Bitcoin fee data that cannot be reconstructed later: the mempool at every new block, the fee estimates of Bitcoin Core (`estimatesmartfee`) and the fee recommendations of mempool.space. The data is the basis for a master's thesis on forecasting Bitcoin transaction fees. Historical block data is not collected here, because it is publicly available (e.g. AWS Public Blockchain Data).
 
-Status: infrastructure foundation (state bucket, data bucket, budget). Node and collector follow.
+Status: infrastructure (state bucket, data bucket, budget, EC2 instance with data volume and weekly snapshots). Node setup and collector follow.
+
+## Infrastructure
+
+| Component | Details |
+|---|---|
+| EC2 | t4g.medium (ARM, 4 GiB), Ubuntu 24.04, no inbound ports, access via Session Manager |
+| EBS | 20 GB root volume, separate 40 GB data volume for the node and the local spool (`prevent_destroy`) |
+| Snapshots | weekly snapshot of the data volume, last two are kept |
+| S3 | raw data and archive, versioning, older files move to Standard-IA after 30 days |
+| Budget | mail at 80 % of the monthly budget (actual) and 100 % (forecast) |
+
+Connecting to the instance requires the [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html) for the AWS CLI:
+
+```bash
+aws ssm start-session --target $(terraform -chdir=infra/main output -raw instance_id)
+```
+
+After the initial sync of the node, set `cpu_credits = "standard"` in `terraform.tfvars` and run `terraform apply` again to avoid extra costs.
 
 ## Repository structure
 
