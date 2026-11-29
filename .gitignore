@@ -1,0 +1,15 @@
+# terraform
+.terraform/
+*.tfstate*
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# python
+.venv/
+__pycache__/
+*.pyc
+
+# local data
+data/
+spool/
