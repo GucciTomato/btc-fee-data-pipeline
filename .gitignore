@@ -1,3 +1,6 @@
+# environment variables
+.env
+
 # terraform
 .terraform/
 *.tfstate*

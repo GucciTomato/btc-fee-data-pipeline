@@ -13,7 +13,13 @@ infra/main/        AWS infrastructure of the pipeline
 
 ## Setup
 
-Requires Terraform >= 1.11 and an AWS CLI with a configured profile.
+Requires Terraform >= 1.11 and an AWS CLI with a configured profile (`~/.aws/config`).
+
+Create an `.env` in the project root from the `.env.example`, set the AWS profile and load it into the shell before running Terraform or the AWS CLI:
+
+```bash
+set -a; source .env; set +a
+```
 
 ### 1. State bucket
 
