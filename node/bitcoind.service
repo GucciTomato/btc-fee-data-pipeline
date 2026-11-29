@@ -1,0 +1,13 @@
+[Unit]
+Description=Bitcoin Core
+After=network-online.target data.mount
+Wants=network-online.target
+
+[Service]
+User=bitcoin
+ExecStart=/usr/local/bin/bitcoind -datadir=/data/bitcoin
+Restart=on-failure
+TimeoutStopSec=600
+
+[Install]
+WantedBy=multi-user.target
