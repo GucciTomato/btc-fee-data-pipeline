@@ -1,0 +1,14 @@
+[Unit]
+Description=BTC fee data collector
+After=bitcoind.service
+Wants=bitcoind.service
+
+[Service]
+User=bitcoin
+EnvironmentFile=/etc/btc-collector.env
+ExecStart=/opt/btc-collector/venv/bin/python /opt/btc-collector/collector.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

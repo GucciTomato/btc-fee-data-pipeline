@@ -1,0 +1,8 @@
+[Unit]
+Description=Upload finished collector files to S3
+
+[Service]
+Type=oneshot
+User=bitcoin
+EnvironmentFile=/etc/btc-collector.env
+ExecStart=/opt/btc-collector/venv/bin/python /opt/btc-collector/upload.py
