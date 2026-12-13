@@ -1,0 +1,13 @@
+# Operations log
+
+Everything that can affect the recorded data: outages, restarts, config and version changes.
+All times in UTC.
+
+| Date | Time | Event | Effect on data |
+|---|---|---|---|
+| 2026-11-29 | 10:21 | Instance and node set up, initial sync started (Bitcoin Core 32.1, `dbcache=2000`) | no data yet |
+| 2026-12-10 | ~10:00 | Initial sync finished, collector started recording | start of recording; first 1-2 weeks are warm-up (mempool filling, `estimatesmartfee` collecting statistics) |
+| 2026-12-13 | 09:34 | bitcoind killed by the kernel (out of memory, ~3.4 GB with `dbcache=2000`), restarted by systemd within seconds | short gap; one failed RPC call stored as `error` record; node mempool was rebuilt after the restart |
+| 2026-12-13 | 12:29 | `dbcache` set to 450, bitcoind restarted | gap of about one minute |
+| 2026-12-13 | ~12:30 | Healthcheck (healthchecks.io, period 1 min, grace 10 min) enabled, CPU credits set to standard | none |
+| 2026-12-13 | | Old project `crypto_cost_monitor` torn down; its mempool.space data (7,643 files, 2026-11-03 to 2026-12-13) archived under `archive/crypto-cost-monitor/` | mempool.space recommendations continue in the `block` and `minute` files of this pipeline |
