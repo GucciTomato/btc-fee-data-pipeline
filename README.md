@@ -39,6 +39,7 @@ infra/main/        AWS infrastructure of the pipeline
 node/              Bitcoin Core config, systemd units and setup script for the instance
 collector/         collector and S3 upload (Python)
 docs/              operations log (outages, restarts, config changes)
+analysis/          first quick statistics on the recorded data
 ```
 
 ## Setup
