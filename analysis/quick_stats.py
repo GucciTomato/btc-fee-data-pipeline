@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
 DATA = Path("data/raw")
@@ -42,14 +43,17 @@ def load_blocks():
     for r in read_records("block"):
         d = r["data"]
         stats = d["stats"]
-        p10, p25, p50, p75, p90 = stats["feerate_percentiles"]
+        # getblockstats rounds fee rates to whole sat/vB, which hides everything below 1 sat/vB,
+        # so the percentiles are computed from the transactions instead (coinbase has no fee)
+        feerates = [fee * 100_000_000 / vsize for _, fee, vsize, _ in d["txs"] if fee is not None]
+        p5, p10, p50, p90 = np.quantile(feerates, [0.05, 0.1, 0.5, 0.9]) if feerates else [None] * 4
         mempool_space = d["mempool_space"] if "error" not in d["mempool_space"] else {}
         rows.append({
             "received_at": r["received_at"],
             "height": stats["height"],
             "txs": stats["txs"],
             "fullness": stats["total_weight"] / 4_000_000,
-            "min_feerate": stats["minfeerate"],
+            "p5": p5,
             "p10": p10,
             "p50": p50,
             "p90": p90,
@@ -92,26 +96,28 @@ def main():
     print(f"Minute records: {len(minutes)}\n")
 
     print("Fee rates in blocks and estimates (sat/vB):")
-    columns = ["min_feerate", "p10", "p50", "p90", "core_n1", "core_n3", "core_n6", "mempool_space_fastest", "mempool_space_hour"]
-    print(blocks[columns].describe(percentiles=[0.1, 0.5, 0.9]).round(2).to_string(), "\n")
+    columns = ["p5", "p10", "p50", "p90", "core_n1", "core_n3", "core_n6", "mempool_space_fastest", "mempool_space_hour"]
+    print(blocks[columns].describe(percentiles=[0.1, 0.5, 0.9]).round(3).to_string(), "\n")
 
     print("Share of blocks where ...")
+    print(f"  p10 <= 0.2 sat/vB:          {(blocks['p10'] <= 0.2).mean():.1%}")
     print(f"  p10 <= 1 sat/vB:            {(blocks['p10'] <= 1).mean():.1%}")
     print(f"  median <= 1 sat/vB:         {(blocks['p50'] <= 1).mean():.1%}")
     print(f"  block is less than 95% full: {(blocks['fullness'] < 0.95).mean():.1%}")
-    print(f"  Core estimate N=1 is missing: {blocks['core_n1'].isna().mean():.1%}\n")
+    print(f"  Core estimate N=1 is missing: {blocks['core_n1'].isna().mean():.1%}")
+    print(f"  Core estimate N=1 >= block p10: {(blocks['core_n1'] >= blocks['p10']).mean():.1%} (rough hit rate, N=1 only)\n")
 
     print("Mempool (every minute):")
-    print(minutes[["mempool_txs", "mempool_vbytes", "mempool_min_fee"]].describe(percentiles=[0.1, 0.5, 0.9]).round(2).to_string(), "\n")
+    print(minutes[["mempool_txs", "mempool_vbytes", "mempool_min_fee"]].describe(percentiles=[0.1, 0.5, 0.9]).round(3).to_string(), "\n")
 
     print("Median fee rate (p50) by hour of the day, UTC:")
-    print(blocks.groupby(blocks["received_at"].dt.hour)["p50"].median().round(2).to_string(), "\n")
+    print(blocks.groupby(blocks["received_at"].dt.hour)["p50"].median().round(3).to_string(), "\n")
 
     print("Daily overview:")
     daily = blocks.groupby(blocks["received_at"].dt.date).agg(
         blocks=("height", "count"), p10=("p10", "median"), p50=("p50", "median"), p90=("p90", "median"), core_n1=("core_n1", "median")
     )
-    print(daily.round(2).to_string())
+    print(daily.round(3).to_string())
 
     fig, ax = plt.subplots(figsize=(12, 5))
     ax.plot(blocks["received_at"], blocks["p10"], label="block p10", linewidth=0.8)
