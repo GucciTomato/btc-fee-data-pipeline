@@ -8,7 +8,7 @@ This project records Bitcoin fee data that cannot be reconstructed later: the me
 |---|---|---|
 | `block` | every new block (ZMQ) | local arrival time, header, `getblockstats`, transactions (txid, fee, vsize, weight), `estimatesmartfee` for 1, 2, 3, 6, 12, 24 blocks in both modes, mempool.space recommended fees |
 | `mempool_snapshot` | every new block | full `getrawmempool true` right after the block, i.e. the transactions that were waiting and not included |
-| `minute` | every minute | `getmempoolinfo`, fee rate histogram (vsize per bucket), `estimatesmartfee`, mempool.space recommended fees |
+| `minute` | every minute | `getmempoolinfo`, `estimatesmartfee`, mempool.space recommended fees; every 5 minutes also a fee rate histogram (vsize per bucket) |
 | `sequence` | collected continuously, written every minute | ZMQ mempool events (added, removed, block connected) |
 | `node_info` | every hour | `getnetworkinfo`, `getblockchaininfo`, uptime |
 | `collector_start` / `error` | on start / on failed jobs | node version, `bitcoin.conf`, error messages (gap log) |

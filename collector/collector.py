@@ -1,7 +1,7 @@
 """Records Bitcoin fee data that cannot be reconstructed later.
 
 On every new block: mempool snapshot, fee estimates, block stats and block transactions.
-Every minute: mempool info, fee histogram, fee estimates and the ZMQ sequence events.
+Every minute: mempool info, fee estimates and the ZMQ sequence events, every 5 minutes also a fee histogram.
 Every hour: node info.
 
 RPC responses are stored unchanged as gzipped JSON lines in the spool directory,
@@ -20,7 +20,7 @@ from pathlib import Path
 import requests
 import zmq
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 DATADIR = Path("/data/bitcoin")
 SPOOL = Path("/data/spool")
@@ -30,6 +30,7 @@ MEMPOOL_SPACE_URL = "https://mempool.space/api/v1/fees/recommended"
 HEALTHCHECK_URL = os.environ.get("HEALTHCHECK_URL")
 
 CONF_TARGETS = [1, 2, 3, 6, 12, 24]
+HISTOGRAM_EVERY_MINUTES = 5
 MODES = ["economical", "conservative"]
 # lower bounds of the histogram buckets in sat/vB
 FEE_BUCKETS = [0, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30, 40, 50, 75, 100, 150, 200, 300, 500, 1000]
@@ -123,18 +124,17 @@ def on_block(block_hash, zmq_seq, received_at):
 
 
 def on_minute(sequence_events, received_at):
-    mempool = rpc("getrawmempool", True)
-    write(
-        "minute",
-        {
-            "height": rpc("getblockcount"),
-            "mempool_info": rpc("getmempoolinfo"),
-            "histogram": fee_histogram(mempool),
-            "estimates": fee_estimates(),
-            "mempool_space": mempool_space_fees(),
-        },
-        received_at,
-    )
+    data = {
+        "height": rpc("getblockcount"),
+        "mempool_info": rpc("getmempoolinfo"),
+        "estimates": fee_estimates(),
+        "mempool_space": mempool_space_fees(),
+    }
+    # the full mempool is a very large RPC answer and makes bitcoind use a lot of memory,
+    # so the histogram is only computed every few minutes
+    if received_at.minute % HISTOGRAM_EVERY_MINUTES == 0:
+        data["histogram"] = fee_histogram(rpc("getrawmempool", True))
+    write("minute", data, received_at)
     write("sequence", {"events": sequence_events}, received_at)
 
     if HEALTHCHECK_URL:
