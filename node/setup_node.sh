@@ -17,7 +17,7 @@ apt-get install -y python3-venv
 echo "== swap"
 # safety net, the AWS Ubuntu image has no swap and the initial sync needs a lot of memory
 if [ ! -f /swapfile ]; then
-  fallocate -l 2G /swapfile
+  fallocate -l 4G /swapfile
   chmod 600 /swapfile
   mkswap /swapfile
   echo "/swapfile none swap sw 0 0" >> /etc/fstab
