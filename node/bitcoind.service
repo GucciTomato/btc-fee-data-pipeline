@@ -5,6 +5,8 @@ Wants=network-online.target
 
 [Service]
 User=bitcoin
+# fewer malloc arenas: large RPC answers (getrawmempool true) otherwise fragment memory
+Environment=MALLOC_ARENA_MAX=1
 ExecStart=/usr/local/bin/bitcoind -datadir=/data/bitcoin
 Restart=on-failure
 TimeoutStopSec=600
