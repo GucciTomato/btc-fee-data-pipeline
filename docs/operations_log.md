@@ -15,3 +15,4 @@ All times in UTC.
 | 2026-12-22 | | `MALLOC_ARENA_MAX=1` set for bitcoind (memory fragmentation from large RPC answers), bitcoind restarted | gap of about one minute |
 | 2026-12-25 | 06:23 | bitcoind restarted automatically by unattended-upgrades/needrestart after a security update of libc6 (no out of memory) | gap of about one minute |
 | 2026-12-27 | | Collector 0.2.0: fee histogram in `minute` files only every 5 minutes (was every minute), to reduce memory use of bitcoind; bitcoind restarted | gap of about one minute; raw data unchanged (full mempool at every block, ZMQ sequence events) |
+| 2027-01-01 | | Check after 5 days: no restart since 2026-12-27, 0 collector errors; bitcoind at ~2.5 GB RAM + ~0.7 GB swap (plateau). Second 2 GB swap file added (4 GB swap in total), no restart | none |
